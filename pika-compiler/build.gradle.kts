@@ -15,6 +15,7 @@ val kotlinMinorVersion = kotlinVersionStr.split(".").take(2).joinToString(".")
 
 // Main sources: compiler APIs the plugin uses.
 val mainSourceDir = when {
+  kotlinVersionStr >= "2.5.0" -> "src-2.5.0+"
   kotlinVersionStr >= "2.3.20" -> "src-2.3.20+"
   kotlinVersionStr >= "2.3.0" -> "src-2.3"
   else -> "src-2.2"  // 2.2.x has DirectDeclarationsAccess but old getContainingClassSymbol location
@@ -36,6 +37,7 @@ val runnerSourceDir = if (kotlinVersionStr >= "2.4.20") {
 
 // Golden dumps: the FIR/IR text changes between compiler releases. `testData` is the 2.3.x baseline.
 val testDataDir = when {
+  kotlinVersionStr >= "2.5.0" -> "testData-2.5.0"
   kotlinVersionStr >= "2.4.0" -> "testData-2.4.0"
   kotlinMinorVersion >= "2.3" -> "testData"
   kotlinVersionStr >= "2.2.20" -> "testData-2.2.20"
