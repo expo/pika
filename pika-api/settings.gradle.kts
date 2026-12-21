@@ -15,8 +15,8 @@ dependencyResolutionManagement {
     create("libs") {
       from(files("../gradle/libs.toml"))
       // Pin to the oldest supported Kotlin version so the compiled metadata
-      // is readable by all supported Kotlin compilers (2.2.0+).
-      version("kotlin", "2.2.0")
+      // is readable by all supported Kotlin compilers (2.3.21+).
+      version("kotlin", "2.3.21")
     }
   }
 }

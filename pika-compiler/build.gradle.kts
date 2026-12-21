@@ -9,39 +9,28 @@ plugins {
 }
 
 val kotlinVersionStr: String = libs.versions.kotlin.asProvider().get()
-val kotlinMinorVersion = kotlinVersionStr.split(".").take(2).joinToString(".")
 
 // Each compatibility axis picks the newest variant the current Kotlin release satisfies.
 
 // Main sources: compiler APIs the plugin uses.
-val mainSourceDir = when {
-  kotlinVersionStr >= "2.5.0" -> "src-2.5.0+"
-  kotlinVersionStr >= "2.3.20" -> "src-2.3.20+"
-  kotlinVersionStr >= "2.3.0" -> "src-2.3"
-  else -> "src-2.2"  // 2.2.x has DirectDeclarationsAccess but old getContainingClassSymbol location
-}
-
-// GenerateTests.kt: the JUnit5 generator DSL moved packages in 2.3.0.
-val generatorSourceDir = if (kotlinMinorVersion >= "2.3") {
-  "test-fixtures-2.3.0"
+val mainSourceDir = if (kotlinVersionStr >= "2.5.0") {
+  "src-2.5.0+"
 } else {
-  "test-fixtures-2.2.0"
+  "src-2.3.21+"
 }
 
 // AbstractJvmBoxTest.kt: 2.4.20 dropped AbstractFirBlackBoxCodegenTestBase.
 val runnerSourceDir = if (kotlinVersionStr >= "2.4.20") {
   "test-fixtures-runner-2.4.20"
 } else {
-  "test-fixtures-runner-2.2.0"
+  "test-fixtures-runner-2.3.21"
 }
 
 // Golden dumps: the FIR/IR text changes between compiler releases. `testData` is the 2.3.x baseline.
 val testDataDir = when {
   kotlinVersionStr >= "2.5.0" -> "build/testData-2.5.0"
   kotlinVersionStr >= "2.4.0" -> "testData-2.4.0"
-  kotlinMinorVersion >= "2.3" -> "testData"
-  kotlinVersionStr >= "2.2.20" -> "testData-2.2.20"
-  else -> "testData-2.2.0"
+  else -> "testData"
 }
 
 // The 2.5.0 dumps differ from 2.4.0 only where the stdlib `<get-java>` receiver became `T & Any`, so they are
@@ -66,7 +55,6 @@ sourceSets {
   }
   testFixtures {
     java.setSrcDirs(listOf("test-fixtures"))
-    kotlin.srcDir(generatorSourceDir)
     kotlin.srcDir(runnerSourceDir)
   }
   test {
@@ -145,7 +133,7 @@ kotlin {
   compilerOptions {
     jvmTarget.set(JvmTarget.JVM_11)
     optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
-    // DirectDeclarationsAccess is required for accessing FIR declarations directly in 2.2.x+
+    // DirectDeclarationsAccess is required for accessing FIR declarations directly
     // The explicit @OptIn annotations in the code use the local FirCompat annotation for source compatibility
     optIn.add("org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess")
   }

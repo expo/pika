@@ -1,6 +1,6 @@
 [versions]
 pika = "1.1.2"
-kotlin = "2.2.0"
+kotlin = "2.3.21"
 kotlin-binaryCompatibilityValidator = "0.16.3"
 junit = "4.13.2"
 buildconfig = "5.6.5"
