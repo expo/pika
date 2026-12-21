@@ -41,10 +41,7 @@ class IRPoet(
    * `LDC LType;` without the `Reflection.getOrCreateKotlinClass` wrap.
    */
   private val kClassJavaGetter: IrSimpleFunctionSymbol = run {
-    val kotlinJvmPackage = createEmptyExternalPackageFragment(
-      moduleFragment.descriptor,
-      FqName("kotlin.jvm")
-    )
+    val kotlinJvmPackage = createEmptyExternalPackage(moduleFragment, FqName("kotlin.jvm"))
     IrFactoryImpl.buildProperty {
       name = Name.identifier("java")
     }.apply {
