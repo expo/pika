@@ -1,1 +1,0 @@
-../../testData/box/introspectableVisibility.kt

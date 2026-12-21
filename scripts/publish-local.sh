@@ -5,8 +5,8 @@
 #   ./scripts/publish-local.sh <kotlin-version>
 #
 # Example:
-#   ./scripts/publish-local.sh 2.2.0
-#   ./scripts/publish-local.sh 2.3.20
+#   ./scripts/publish-local.sh 2.3.21
+#   ./scripts/publish-local.sh 2.4.0
 
 set -euo pipefail
 
@@ -16,14 +16,14 @@ LIBS_TOML="gradle/libs.toml"
 
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <kotlin-version>" >&2
-  echo "Example: $0 2.3.20" >&2
+  echo "Example: $0 2.3.21" >&2
   exit 1
 fi
 
 KOTLIN_VERSION="$1"
 
 if [[ ! "$KOTLIN_VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-  echo "Error: '$KOTLIN_VERSION' does not look like a valid Kotlin version (e.g. 2.3.20)" >&2
+  echo "Error: '$KOTLIN_VERSION' does not look like a valid Kotlin version (e.g. 2.3.21)" >&2
   exit 1
 fi
 

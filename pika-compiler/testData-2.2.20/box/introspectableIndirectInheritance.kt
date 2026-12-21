@@ -1,1 +1,0 @@
-../../testData/box/introspectableIndirectInheritance.kt
