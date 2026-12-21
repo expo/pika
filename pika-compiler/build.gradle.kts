@@ -37,12 +37,26 @@ val runnerSourceDir = if (kotlinVersionStr >= "2.4.20") {
 
 // Golden dumps: the FIR/IR text changes between compiler releases. `testData` is the 2.3.x baseline.
 val testDataDir = when {
-  kotlinVersionStr >= "2.5.0" -> "testData-2.5.0"
+  kotlinVersionStr >= "2.5.0" -> "build/testData-2.5.0"
   kotlinVersionStr >= "2.4.0" -> "testData-2.4.0"
   kotlinMinorVersion >= "2.3" -> "testData"
   kotlinVersionStr >= "2.2.20" -> "testData-2.2.20"
   else -> "testData-2.2.0"
 }
+
+// The 2.5.0 dumps differ from 2.4.0 only where the stdlib `<get-java>` receiver became `T & Any`, so they are
+// derived instead of committed. A dump in testData-2.5.0 replaces the derived one.
+// ponytail: -PupdateTestData on 2.5.0 writes into build/; copy a changed dump into testData-2.5.0 by hand.
+val deriveTestData by tasks.registering(Sync::class) {
+  val overrides = fileTree("testData-2.5.0").files.map { it.relativeTo(file("testData-2.5.0")).invariantSeparatorsPath }
+  from("testData-2.4.0") {
+    exclude(overrides)
+    filter { it.replace("KClass<T of kotlin.jvm.<get-java>>", "KClass<{T of kotlin.jvm.<get-java> & Any}>") }
+  }
+  from("testData-2.5.0")
+  into(testDataDir)
+}
+val testDataSource: Any = if (kotlinVersionStr >= "2.5.0") deriveTestData else testDataDir
 
 sourceSets {
   main {
@@ -57,7 +71,7 @@ sourceSets {
   }
   test {
     java.setSrcDirs(listOf("test", "test-gen"))
-    resources.setSrcDirs(listOf(testDataDir))
+    resources.setSrcDirs(listOf(testDataSource))
   }
 }
 
@@ -143,7 +157,7 @@ java {
 }
 
 val generateTests by tasks.registering(JavaExec::class) {
-  inputs.dir(layout.projectDirectory.dir(testDataDir))
+  inputs.files(testDataSource)
     .withPropertyName("testData")
     .withPathSensitivity(PathSensitivity.RELATIVE)
   outputs.dir(layout.projectDirectory.dir("test-gen"))

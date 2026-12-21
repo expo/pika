@@ -1,1 +1,0 @@
-../../testData/box/typeInfoIntrospectableParameterized.kt
