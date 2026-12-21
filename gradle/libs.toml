@@ -1,5 +1,5 @@
 [versions]
-pika = "1.1.2"
+pika = "1.2.0"
 kotlin = "2.3.21"
 kotlin-binaryCompatibilityValidator = "0.16.3"
 junit = "4.13.2"
